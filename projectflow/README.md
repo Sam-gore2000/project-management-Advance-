@@ -66,13 +66,20 @@ npm start
 
 ---
 
-## 🔐 Default Roles
+## 🔐 Roles & Seniority
 
-| Role     | Capabilities |
-|----------|-------------|
-| Admin    | Full access, manage all projects & users |
-| Manager  | Create/edit projects, manage tasks |
-| Employee | View assigned projects, update tasks |
+Roles now represent **seniority level** (used for permissions), separate from **Designation**, which is a free-text job title shown on the profile (e.g. "Frontend Developer", "Graphic Designer"). Set both at registration; Designation can be edited anytime by the user, Role can only be changed by an Admin or Manager-or-above from the Manage Users page.
+
+| Role (seniority)  | Capabilities |
+|--------------------|-------------|
+| Admin              | Full access, manage all projects & users |
+| Director           | Manager-or-above: create/edit projects, manage tasks, manage users |
+| Senior Manager     | Manager-or-above: create/edit projects, manage tasks, manage users |
+| Manager            | Manager-or-above: create/edit projects, manage tasks, manage users |
+| Team Lead          | View assigned projects, update tasks |
+| Employee           | View assigned projects, update tasks |
+
+> ⚠️ If upgrading an existing database, run `backend/UPDATE_DB_V3.sql` to add the new role values and the `designation` column.
 
 ---
 
