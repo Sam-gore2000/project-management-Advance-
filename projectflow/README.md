@@ -8,6 +8,8 @@ A full-stack Jira + Slack hybrid for team project management.
 - **Database**: MySQL
 - **Auth**: JWT with role-based access control (Admin, Manager, Employee)
 
+> 🚀 **Deploying to a VPS?** See [`DEPLOYMENT.md`](./DEPLOYMENT.md) for the full Docker + Nginx + HTTPS setup guide.
+
 ---
 
 ## 📁 Project Structure
@@ -15,20 +17,30 @@ A full-stack Jira + Slack hybrid for team project management.
 ```
 projectflow/
 ├── backend/
-│   ├── config/          # DB connection & migration
+│   ├── config/          # DB connection & migration (single consolidated schema)
 │   ├── controllers/     # Business logic (auth, projects, tasks, chat, dashboard)
+│   ├── db/              # Archived legacy .sql patch files (reference only — not run)
 │   ├── middleware/      # JWT auth, RBAC, file upload, error handling
 │   ├── routes/          # Express routers
 │   ├── uploads/         # Uploaded files (gitignored)
+│   ├── Dockerfile
 │   └── server.js        # App entry point
-└── frontend/
-    ├── public/
-    └── src/
-        ├── components/  # Reusable UI (Layout)
-        ├── context/     # AuthContext
-        ├── pages/       # All page components
-        ├── styles/      # Global CSS variables & utilities
-        └── utils/       # Axios API instance
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── components/  # Reusable UI (Layout)
+│   │   ├── context/     # AuthContext
+│   │   ├── pages/       # All page components
+│   │   ├── styles/      # Global CSS variables & utilities
+│   │   └── utils/       # Axios API instance (api.jsx — exports API_BASE)
+│   ├── Dockerfile
+│   └── nginx.conf       # Used inside the frontend container in production
+├── deploy/
+│   └── nginx.conf.example  # Host-level Nginx + SSL template for the VPS
+├── docker-compose.yml
+├── deploy.sh             # One-command build/start/migrate helper
+├── .env.example          # Copy to .env and fill in for Docker deployment
+└── DEPLOYMENT.md         # Full VPS deployment guide
 ```
 
 ---
@@ -58,10 +70,9 @@ npm run dev
 
 ```bash
 cd frontend
-cp .env.example .env
 npm install
-npm start
-# App runs at http://localhost:3000
+npm run dev
+# App runs at http://localhost:3000 (Vite proxies /api and /uploads to :5000)
 ```
 
 ---
@@ -78,8 +89,6 @@ Roles now represent **seniority level** (used for permissions), separate from **
 | Manager            | Manager-or-above: create/edit projects, manage tasks, manage users |
 | Team Lead          | View assigned projects, update tasks |
 | Employee           | View assigned projects, update tasks |
-
-> ⚠️ If upgrading an existing database, run `backend/UPDATE_DB_V3.sql` to add the new role values and the `designation` column.
 
 ---
 
